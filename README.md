@@ -1,6 +1,6 @@
 # CustomTube
 
-A light, unofficial YouTube app for Android phones. No adverts, no Shorts, no tracking.
+A light, unofficial YouTube app for Android phones. No adverts, no Shorts, no analytics.
 Written in Kotlin, about 18 MB.
 
 **[Download](https://github.com/suraaj8848/CustomTube/releases/latest)** · **[Install and set up](setup.md)** · **[Build it yourself](docs/DEVELOPMENT.md)** · **[Changes](CHANGELOG.md)**
@@ -61,6 +61,7 @@ Written in Kotlin, about 18 MB.
 - No server of its own, no analytics
 - The Google login is stored encrypted on the phone and only sent to Google
 - The app talks to YouTube, and to a helper such as SponsorBlock only while its switch is on
+- YouTube still sees which videos you open. If you are signed in, they also go into your account's history, unless Incognito is on
 
 ## What it cannot do
 - Cast to a TV, Android Auto, community posts
