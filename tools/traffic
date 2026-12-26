@@ -1,0 +1,7 @@
+#!/bin/sh
+# Which servers does the app talk to with the extra features off, and with them on?
+cd "$(dirname "$0")"; mkdir -p .work; for m in ${1:-off on}; do : > .work/hosts-$m.txt; python3 -I listen.py .work/hosts-$m.txt & l=$!
+./a shell settings put global http_proxy 10.0.2.2:8899; ./a shell am force-stop app.vidora.debug; sleep 1
+(T=50 L=8 M=0 ./tt TrafficTest#$m | grep -E "OK|Error|Assert"); ./a shell am force-stop app.vidora.debug; kill $l; ./a shell settings put global http_proxy :0
+echo "== $m"; sort .work/hosts-$m.txt | uniq -c | sort -rn; done
+(T=20 L=8 M=0 ./tt TrafficTest#reset | grep -E 'OK|Error')

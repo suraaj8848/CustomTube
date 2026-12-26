@@ -1,0 +1,5 @@
+#!/bin/bash
+# ./room 3500  -> ok only if the computer stays below 85 percent memory use with 3500 MB more, and the processor is below 85 percent now
+read -r _ a b c d e f g _ < /proc/stat; sleep .5; read -r _ A B C D E F G _ < /proc/stat
+cpu=$(( 100 - 100*(D+E-d-e)/(A+B+C+D+E+F+G-a-b-c-d-e-f-g) ))
+free -m | awk -v n="${1:-0}" -v c=$cpu '/Mem:/{u=100*($2-$7+n)/$2; printf "memory: %d%% now, %d%% with %d MB more; processor %d%%\n",100*($2-$7)/$2,u,n,c; exit (u>=85 || (n>0 && c>=85))}'

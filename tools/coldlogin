@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# ./coldlogin 6   starts the debug app cold and looks if the saved (made-up) login is shown
+cd "$(dirname "$0")"; mkdir -p .work; ok=0; bad=0
+for i in $(seq ${1:-6}); do ./a shell am force-stop app.vidora.debug; sleep .5; ./a shell am start -W -n app.vidora.debug/app.vidora.MainActivity >/dev/null; sleep 2.5
+  ./ui tap "You" >/dev/null; sleep 1; l=$(./ui list); if grep -q "Test Person" <<<"$l"; then ok=$((ok+1)); elif grep -q "Not signed in" <<<"$l"; then bad=$((bad+1)); else echo "?"; fi; done
+echo "signed in: $ok, shown as signed out: $bad"

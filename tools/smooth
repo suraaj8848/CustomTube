@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+# Scrolls the page that is open and measures the work of the app per frame (main thread only; drawing on a PC says nothing about a phone).   ./smooth [package]
+import os, subprocess as s, sys, time
+P=sys.argv[1] if len(sys.argv)>1 else 'app.vidora'; A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'a')
+def sh(*c): return s.run([A,'shell',*c],capture_output=True,text=True).stdout
+t=[]; seen=set()
+sh('dumpsys','gfxinfo',P,'reset')
+for k in range(14):
+    y=(1750,650) if k<9 else (650,1750)
+    sh('input','swipe','540',str(y[0]),'540',str(y[1]),'110'); time.sleep(.75)
+    head=None
+    for l in sh('dumpsys','gfxinfo',P,'framestats').splitlines():
+        f=l.strip().split(',')
+        if l.startswith('Flags'): head=f; continue
+        if head and len(f)>=len(head)-1 and f[0]=='0':
+            d=dict(zip(head,f))
+            if d['IntendedVsync'] in seen: continue
+            seen.add(d['IntendedVsync']); t.append((int(d['SyncQueued'])-int(d['HandleInputStart']))/1e6)
+t.sort(); n=len(t)
+if n: print(f"{P}: {n} frames, middle {t[n//2]:.1f} ms, 90% under {t[int(n*.9)]:.1f}, 99% under {t[int(n*.99)]:.1f}, longest {t[-1]:.1f}; over 8 ms: {100*sum(x>8 for x in t)/n:.1f}%, over 16 ms: {100*sum(x>16 for x in t)/n:.1f}%")
+else: print('no frames')

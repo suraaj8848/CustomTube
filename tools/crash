@@ -1,0 +1,18 @@
+#!/bin/bash
+# Damages the app's files or kills it in the middle, starts it again and looks whether it lives.   ./crash files|kill|monkey [seed]
+cd "$(dirname "$0")"; mkdir -p .work; P=${P:-app.vidora.debug}; R="./a shell run-as $P"
+alive() { ./a shell am start -W -n $P/app.vidora.MainActivity >/dev/null; sleep ${2:-4}; b=$(./a logcat -d -s AndroidRuntime:E ActivityManager:E | grep -a -E "FATAL|ANR in|Exception" | head -3 | cut -c1-200); [ -n "$(./a shell pidof $P)" ] && [ -z "$b" ] && echo "ok    $1" || echo "BAD   $1  $b"; ./a logcat -c; }
+stop() { ./a shell am force-stop $P; }
+./a logcat -c
+case $1 in
+files) stop; $R ls -R databases shared_prefs files 2>/dev/null | tr '\n' ' ' | cut -c1-900; echo
+  $R sh -c "'mkdir -p files/keep; cp -r databases shared_prefs files/keep/'"
+  for f in databases/exoplayer_internal.db databases/vidora.db databases/vidora.db-wal databases/androidx.work.workdb no_backup/androidx.work.workdb $($R ls shared_prefs | tr -d '\r' | sed 's|^|shared_prefs/|'); do stop; $R sh -c "'[ -e $f ] && head -c 3000 /dev/urandom > $f'"; alive "$f damaged" 3; done
+  stop; $R sh -c "'rm -rf cache/*'"; alive "cache deleted" 3
+  stop; $R sh -c "'mkdir -p cache/stream; for x in cache/stream/*; do [ -f \$x ] && echo junk > \$x; done; echo junk > cache/pictures; echo junk > cache/half'"; alive "cache folders are files" 3
+  stop; $R sh -c "'rm -rf cache/pictures cache/half databases shared_prefs; cp -r files/keep/databases files/keep/shared_prefs .; rm -rf files/keep'"; alive "all put back" ;;
+kill) for n in 1 2 3 4 5; do ./a shell am start -a android.intent.action.VIEW -d https://youtu.be/aqz-KE-bpKQ?t=$((n*40)) -n $P/app.vidora.MainActivity >/dev/null; sleep $n; ./a shell run-as $P kill -9 $(./a shell pidof $P | tr -d '\r'); sleep .5; ./a logcat -c; alive "killed after $n s" 2; done
+  ./a shell settings put global always_finish_activities 1; for n in 1 2 3; do ./a shell input keyevent HOME; sleep 1; alive "screen thrown away $n" 2; done; ./a shell settings put global always_finish_activities 0
+  for l in RUNNING_CRITICAL COMPLETE; do ./a shell am send-trim-memory $P $l >/dev/null 2>&1; alive "memory short: $l" 1; done ;;
+monkey) ./a shell monkey -p $P -s ${2:-1} --throttle 25 --pct-syskeys 3 --pct-anyevent 0 --pct-rotation 2 --ignore-security-exceptions ${3:-1800} 2>&1 | grep -a -E "CRASH|ANR|Exception|Events injected|aborted" | head; alive "after monkey ${2:-1}" 2 ;;
+esac

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Builds app and tests, frees the memory, and only after a good build runs the given tests: tools/bt SwitchTest#lists
+cd "$(dirname "$0")/.."; mkdir -p tools/.work; nice ./g :app:assembleDebug :app:assembleDebugAndroidTest > tools/.work/build.log 2>&1; ok=$?; ./g --stop > /dev/null; grep -E '^e: |BUILD' tools/.work/build.log | cut -c1-300
+[ $ok = 0 ] || exit 1; [ -n "${1:-}" ] && INSTALL=1 tools/tt "$1"

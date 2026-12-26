@@ -1,0 +1,5 @@
+newtube https://github.com/aleixrodriala/newtube.git b00acbcef8018db517238b756d2ee62269b4d5de 2026-12-13
+ncore https://github.com/aleixrodriala/MediaServiceCore.git 52fecea0b697987739813cc747148671bed3f49e 2026-10-20
+nshared https://github.com/aleixrodriala/SharedModules.git 252138054d130b19de9826e45592cfb893f44f86 2026-10-19
+core https://github.com/yuliskov/MediaServiceCore.git 4e0f0f40370836c3388721b7b781da6d5ece173b 2026-12-21
+shared https://github.com/yuliskov/SharedModules.git 4307bd0c20928bd4c0820c7a45fbfb73ee92a248 2026-12-19

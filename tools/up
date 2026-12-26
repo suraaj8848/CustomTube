@@ -1,0 +1,4 @@
+#!/bin/sh
+# Starts the hidden test phone and waits until it is ready.
+cd "$(dirname "$0")"; mkdir -p .work; ../g --stop >/dev/null 2>&1; (setsid nohup ./phone.sh > .work/phone.log 2>&1 &)
+for i in $(seq 70); do [ "$(./a shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 1; done; sleep 3; ./a get-state

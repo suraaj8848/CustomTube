@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Runs tests that are already built: tools/tt SettingsTest  or  tools/tt SwitchTest#menus,SwitchTest#look  (INSTALL=1 installs first)
+cd "$(dirname "$0")/.."; A=tools/a; O=app/build/outputs/apk
+[ -n "${INSTALL:-}" ] && { $A install -r -t $O/debug/app-x86_64-debug.apk | tail -1; $A install -r -t $O/androidTest/debug/app-debug-androidTest.apk | tail -1; $A shell pm grant app.vidora.debug android.permission.POST_NOTIFICATIONS; }
+# Killing the app in the middle of a fullscreen video crashes the emulator (not the app), so leave it first.
+$A shell input keyevent HOME; sleep 1.5; $A shell am force-stop app.vidora.debug; sleep 1; $A logcat -c
+timeout ${T:-110} $A shell am instrument -w -e class "$(sed 's/\(^\|,\)/\1app.vidora./g' <<<"$1")" app.vidora.debug.test/androidx.test.runner.AndroidJUnitRunner | grep -vE '^\s+at (org.junit|androidx|java|android|dalvik|com.android|kotlin|jdk)|^$|^\s+\.\.\.' | cut -c1-420 | head -${L:-45}
+$A logcat -d -s VT:I AndroidRuntime:E | grep -a -vE '^-+' | cut -c34-300 | head -${M:-40}

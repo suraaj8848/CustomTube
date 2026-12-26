@@ -1,0 +1,14 @@
+build/
+.gradle/
+.kotlin/
+.idea/
+.work/
+out/
+local.properties
+*.iml
+
+# The signing key must never be uploaded.
+*.jks
+*.keystore
+keystore.properties
+*.apk

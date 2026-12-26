@@ -1,0 +1,7 @@
+# Android compiles these parts first, so the app does not have to warm up after an update.
+HSPLapp/vidora/**->**(**)**
+Lapp/vidora/**;
+HSPLcoil3/**->**(**)**
+Lcoil3/**;
+HSPLkotlinx/coroutines/**->**(**)**
+Lkotlinx/coroutines/**;

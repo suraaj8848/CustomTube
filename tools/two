@@ -1,0 +1,4 @@
+#!/bin/sh
+D="$(cd "$(dirname "$0")" && pwd)"; W="$D/.work/shots"; mkdir -p "$W"
+# ./two out a b [c]  -> pictures next to each other
+o=$1; shift; cd $W; l=""; for i in "$@"; do l="$l $i.jpg"; done; convert $l +append -resize '1500x1500>' $o.jpg; echo $W/$o.jpg

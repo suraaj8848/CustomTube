@@ -1,0 +1,4 @@
+#!/bin/sh
+D="$(cd "$(dirname "$0")" && pwd)"; W="$D/.work/shots"; mkdir -p "$W"
+# ./shot name  -> picture of the hidden test phone, half size
+"$D/a" exec-out screencap -p > $W/$1.png && convert $W/$1.png -resize 45% $W/$1.jpg && rm $W/$1.png && echo $W/$1.jpg
